@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.TenantFilter;
 import dev.shipsafe.core.common.ConflictException;
 import dev.shipsafe.core.common.ForbiddenException;
 import dev.shipsafe.core.common.NotFoundException;
@@ -35,7 +36,7 @@ class FlagServiceTest {
     FlagConfigRepository configs = mock(FlagConfigRepository.class);
     ProjectRepository projects = mock(ProjectRepository.class);
     EnvironmentRepository environments = mock(EnvironmentRepository.class);
-    FlagService service = new FlagService(new OrgAccess(memberships), flags, configs, projects, environments,
+    FlagService service = new FlagService(new OrgAccess(memberships, mock(TenantFilter.class)), flags, configs, projects, environments,
             JsonMapper.builder().build());
 
     Flag flag = new Flag(1L, 2L, "new-checkout", "New checkout", null, List.of("on", "off"));

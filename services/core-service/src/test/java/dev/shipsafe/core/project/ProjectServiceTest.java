@@ -8,6 +8,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.TenantFilter;
 import dev.shipsafe.core.common.ConflictException;
 import dev.shipsafe.core.common.ForbiddenException;
 import dev.shipsafe.core.org.MembershipRepository;
@@ -26,7 +27,7 @@ class ProjectServiceTest {
     MembershipRepository memberships = mock(MembershipRepository.class);
     ProjectRepository projects = mock(ProjectRepository.class);
     EnvironmentRepository environments = mock(EnvironmentRepository.class);
-    ProjectService service = new ProjectService(new OrgAccess(memberships), projects, environments);
+    ProjectService service = new ProjectService(new OrgAccess(memberships, mock(TenantFilter.class)), projects, environments);
     CreateProjectRequest request = new CreateProjectRequest("Checkout", "checkout");
 
     void callerHasRole(Role role) {

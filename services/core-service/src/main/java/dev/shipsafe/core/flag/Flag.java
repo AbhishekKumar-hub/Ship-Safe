@@ -3,6 +3,7 @@ package dev.shipsafe.core.flag;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
+import dev.shipsafe.core.common.TenantEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -17,13 +18,11 @@ import java.util.List;
 /** A flag lives in a project. Its variants are shared by all 3 environments; each environment has its own config. */
 @Entity
 @Table(name = "flags")
-public class Flag {
+public class Flag extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long orgId;
 
     private Long projectId;
 

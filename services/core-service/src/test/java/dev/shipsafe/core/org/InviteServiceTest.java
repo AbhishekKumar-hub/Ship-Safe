@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.TenantFilter;
 import dev.shipsafe.core.auth.User;
 import dev.shipsafe.core.auth.UserRepository;
 import dev.shipsafe.core.common.ConflictException;
@@ -31,7 +32,7 @@ class InviteServiceTest {
     OrgRepository orgs = mock(OrgRepository.class);
     UserRepository users = mock(UserRepository.class);
     JavaMailSender mailSender = mock(JavaMailSender.class);
-    InviteService service = new InviteService(new OrgAccess(memberships), invites, memberships, orgs, users,
+    InviteService service = new InviteService(new OrgAccess(memberships, mock(TenantFilter.class)), invites, memberships, orgs, users,
             mailSender, "noreply@shipsafe.local");
 
     void callerHasRole(Role role) {

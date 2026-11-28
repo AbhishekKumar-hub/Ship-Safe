@@ -1,5 +1,6 @@
 package dev.shipsafe.core.project;
 
+import dev.shipsafe.core.common.TenantEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -9,13 +10,11 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "environments")
-public class Environment {
+public class Environment extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long orgId;
 
     private Long projectId;
 

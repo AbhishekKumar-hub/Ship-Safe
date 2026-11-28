@@ -1,5 +1,6 @@
 package dev.shipsafe.core.flag;
 
+import dev.shipsafe.core.common.TenantEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -15,13 +16,11 @@ import java.time.Instant;
  */
 @Entity
 @Table(name = "flag_configs")
-public class FlagConfig {
+public class FlagConfig extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long orgId;
 
     private Long flagId;
 

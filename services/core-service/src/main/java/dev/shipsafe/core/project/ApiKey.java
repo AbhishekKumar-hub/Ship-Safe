@@ -1,5 +1,6 @@
 package dev.shipsafe.core.project;
 
+import dev.shipsafe.core.common.TenantEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,13 +11,11 @@ import java.time.Instant;
 /** The full key is shown once at creation. We keep only its hash and a short prefix for display. */
 @Entity
 @Table(name = "api_keys")
-public class ApiKey {
+public class ApiKey extends TenantEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    private Long orgId;
 
     private Long environmentId;
 

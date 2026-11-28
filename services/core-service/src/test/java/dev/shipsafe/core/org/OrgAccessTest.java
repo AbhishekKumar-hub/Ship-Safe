@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.TenantFilter;
 import dev.shipsafe.core.common.ForbiddenException;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -12,7 +13,7 @@ import org.junit.jupiter.api.Test;
 class OrgAccessTest {
 
     MembershipRepository memberships = mock(MembershipRepository.class);
-    OrgAccess access = new OrgAccess(memberships);
+    OrgAccess access = new OrgAccess(memberships, mock(TenantFilter.class));
 
     @Test
     void nonMemberIsForbidden() {

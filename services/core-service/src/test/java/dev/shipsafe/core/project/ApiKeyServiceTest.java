@@ -10,6 +10,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.TenantFilter;
 import dev.shipsafe.core.common.ForbiddenException;
 import dev.shipsafe.core.common.Hashing;
 import dev.shipsafe.core.common.NotFoundException;
@@ -27,7 +28,7 @@ class ApiKeyServiceTest {
     MembershipRepository memberships = mock(MembershipRepository.class);
     EnvironmentRepository environments = mock(EnvironmentRepository.class);
     ApiKeyRepository apiKeys = mock(ApiKeyRepository.class);
-    ApiKeyService service = new ApiKeyService(new OrgAccess(memberships), environments, apiKeys);
+    ApiKeyService service = new ApiKeyService(new OrgAccess(memberships, mock(TenantFilter.class)), environments, apiKeys);
 
     void callerHasRole(Role role) {
         when(memberships.findByOrgIdAndUserId(1L, 7L)).thenReturn(Optional.of(new Membership(1L, 7L, role)));
