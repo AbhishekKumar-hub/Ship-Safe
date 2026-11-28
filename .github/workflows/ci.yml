@@ -1,5 +1,3 @@
-# Move this file to .github/workflows/ci.yml (remote tools cannot write there):
-#   mkdir -p .github/workflows && mv infra/github-ci.yml .github/workflows/ci.yml
 name: CI
 
 on:
