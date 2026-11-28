@@ -14,7 +14,7 @@ Done in prep (Sat 28 Nov): Maven parent, `docker-compose.yml`, Prometheus + Graf
 - [ ] GitHub Actions: build + test on every push
 - [ ] core-service: email OTP, JWT access + refresh, roles; organizations, projects with 3 environments, invites, API keys
 - [ ] Flags + variants + configs CRUD with `@Version` + 409; tenant filter; `@Audited` audit log
-- [ ] `libs/evaluator-java`: rule tree, operators, MurmurHash bucketer; tests for 1 million users and for raising the %
+- [x] `libs/evaluator-java`: rule tree, operators, MurmurHash bucketer; tests for 1 million users and for raising the %
 
 Done when: in Swagger you can log in and create a flag with a rule, and tests prove bucketing is stable. **Cut first:** invites.
 
