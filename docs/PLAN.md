@@ -28,6 +28,7 @@ Done when: in Swagger you can log in and create a flag with a rule, and tests pr
 Done when: flipping a flag in the dashboard changes a test page live, through the gateway. **Cut first:** environment tabs polish.
 
 ### Day 3, Sun 29 Nov: events + experiments + guardrail + demo store
+- [ ] (moved from Day 1) `@Audited` audit log with before/after JSON: aspect + `audit_log` table, same transaction as the config save; about 40 min
 - [ ] events-service: idempotent `POST /v1/sdk/events` → Kafka → MongoDB raw events (bulk insert) + minute and hourly rollups
 - [ ] Outbox relay → Kafka `flag.changed`
 - [ ] Experiment results API (z-test, 95% CI) + results page
@@ -71,10 +72,8 @@ Done when: the demo checklist below passes on the live URL. **Cut first:** demo 
 - [ ] Grafana shows live traffic
 
 ## Carry over
-- [ ] From Day 1: `@Audited` audit log with before/after JSON (aspect + `audit_log` table, same transaction as the config save). Do this first on Day 2; about 40 min.
 - [ ] From Day 1: check the "done when" by hand in Swagger (log in with OTP, create a flag with a rule). Tests cover it through MockMvc, but we did not click through Swagger.
 - [ ] Confirm the GitHub Actions run is green on the first push (MySQL and Redis service containers are untested on GitHub).
-- [ ] Update the Commands section in `CLAUDE.md`: core-service needs `-am` (`mvn -pl services/core-service -am verify`) and `mvn install -DskipTests` before `spring-boot:run`.
 - [ ] Point `JAVA_HOME` at a Java 21 JDK (Maven on the Mac runs Java 27; the code compiles for 21).
 
 ## Ideas (not now)

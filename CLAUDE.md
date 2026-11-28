@@ -83,7 +83,8 @@ Mailpit 8025 · Ollama 11434
 ## Commands (fill in as modules appear)
 - Start infra: `docker compose up -d`
 - Build all Java: `mvn -q clean verify`
-- Run one service: `mvn -pl services/core-service spring-boot:run`
+- Test one service: `mvn -q -pl services/core-service -am verify` (`-am` also builds the libs it needs)
+- Run one service: `mvn -q install -DskipTests` once (installs the libs), then `mvn -pl services/core-service spring-boot:run`
 - Dashboard: `cd apps/dashboard && npm run dev`
 - SDK tests: `cd sdks/js && npm test`
 - Load test: `k6 run load-tests/<script>.js`
