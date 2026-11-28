@@ -1,0 +1,8 @@
+# Local-only defaults so the app starts on a dev Mac. Never used in prod (prod sets real env vars).
+spring:
+  datasource:
+    password: ${MYSQL_ROOT_PASSWORD:shipsafe}
+
+shipsafe:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-only-secret-at-least-32-bytes-long}
