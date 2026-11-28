@@ -13,8 +13,11 @@ import dev.shipsafe.core.flag.dto.RuleDto;
 import dev.shipsafe.core.flag.dto.UpdateFlagConfigRequest;
 import dev.shipsafe.core.org.OrgAccess;
 import dev.shipsafe.core.project.EnvironmentRepository;
+import dev.shipsafe.core.project.Environment;
 import dev.shipsafe.core.project.ProjectRepository;
+import dev.shipsafe.core.sdk.ConfigChangeNotifier;
 import java.security.SecureRandom;
+import java.time.Instant;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -36,15 +39,18 @@ public class FlagService {
     private final ProjectRepository projects;
     private final EnvironmentRepository environments;
     private final JsonMapper json;
+    private final ConfigChangeNotifier notifier;
 
     public FlagService(OrgAccess access, FlagRepository flags, FlagConfigRepository configs,
-                       ProjectRepository projects, EnvironmentRepository environments, JsonMapper json) {
+                       ProjectRepository projects, EnvironmentRepository environments, JsonMapper json,
+                       ConfigChangeNotifier notifier) {
         this.access = access;
         this.flags = flags;
         this.configs = configs;
         this.projects = projects;
         this.environments = environments;
         this.json = json;
+        this.notifier = notifier;
     }
 
     /** A new flag gets one config per environment of the project. Every config starts switched off. */
@@ -65,8 +71,10 @@ public class FlagService {
         RuleConverter.requireVariant(variants, offVariant, "Off variant");
 
         Flag flag = flags.save(new Flag(orgId, projectId, request.key(), request.name().trim(), request.description(), variants));
-        environments.findByProjectIdAndOrgId(projectId, orgId).forEach(env ->
+        List<Environment> projectEnvironments = environments.findByProjectIdAndOrgId(projectId, orgId);
+        projectEnvironments.forEach(env ->
                 configs.save(new FlagConfig(orgId, flag.getId(), env.getId(), variants.get(0), offVariant, newSalt())));
+        notifier.environmentsChanged(projectEnvironments.stream().map(Environment::getId).toList());
         return toDto(flag);
     }
 
@@ -82,13 +90,15 @@ public class FlagService {
         Flag flag = findFlag(orgId, flagId);
         configs.deleteByFlagIdAndOrgId(flagId, orgId);
         flags.delete(flag);
+        notifier.environmentsChanged(environments.findByProjectIdAndOrgId(flag.getProjectId(), orgId).stream()
+                .map(Environment::getId).toList());
     }
 
     @Transactional(readOnly = true)
     public List<FlagConfigDto> listConfigs(Long orgId, Long userId, Long flagId) {
         access.requireRole(orgId, userId);
         findFlag(orgId, flagId);
-        return configs.findByFlagIdAndOrgId(flagId, orgId).stream().map(this::toDto).toList();
+        return configs.findByFlagIdAndOrgId(flagId, orgId).stream().map(this::toConfigDto).toList();
     }
 
     /** ifMatchVersion is the version the client last saw. If someone saved in between, the answer is 409. */
@@ -113,7 +123,22 @@ public class FlagService {
         RuleConverter.toRules(rules, variants); // throws if any rule is invalid
 
         config.update(request.enabled(), request.defaultVariant(), request.offVariant(), write(allowList), write(rules));
-        return toDto(configs.saveAndFlush(config));
+        FlagConfig saved = configs.saveAndFlush(config);
+        notifier.environmentsChanged(List.of(saved.getEnvironmentId()));
+        return toConfigDto(saved);
+    }
+
+    /** Switches the flag off in one environment right now. No version check, so it cannot fail with 409. */
+    @Transactional
+    public FlagConfigDto kill(Long orgId, Long userId, Long flagId, Long configId) {
+        access.requireRole(orgId, userId, OWNER, ADMIN, DEVELOPER);
+        findFlag(orgId, flagId);
+        Long environmentId = configs.findByIdAndFlagIdAndOrgId(configId, flagId, orgId)
+                .orElseThrow(() -> new NotFoundException("Flag config not found"))
+                .getEnvironmentId();
+        configs.kill(configId, orgId, Instant.now());
+        notifier.environmentsChanged(List.of(environmentId));
+        return toConfigDto(configs.findByIdAndFlagIdAndOrgId(configId, flagId, orgId).orElseThrow());
     }
 
     private Flag findFlag(Long orgId, Long flagId) {
@@ -135,7 +160,7 @@ public class FlagService {
                 flag.getDescription(), flag.getVariants());
     }
 
-    private FlagConfigDto toDto(FlagConfig c) {
+    public FlagConfigDto toConfigDto(FlagConfig c) {
         Map<String, String> allowList = json.readValue(c.getAllowListJson(), new TypeReference<Map<String, String>>() { });
         List<RuleDto> rules = json.readValue(c.getRulesJson(), new TypeReference<List<RuleDto>>() { });
         return new FlagConfigDto(c.getId(), c.getEnvironmentId(), c.isEnabled(), c.getDefaultVariant(),

@@ -67,6 +67,12 @@ public class FlagController {
         return flagService.updateConfig(orgId, CurrentUser.id(jwt), flagId, configId, parseVersion(ifMatch), request);
     }
 
+    @PostMapping("/flags/{flagId}/configs/{configId}/kill")
+    public FlagConfigDto kill(@AuthenticationPrincipal Jwt jwt, @PathVariable Long orgId,
+                              @PathVariable Long flagId, @PathVariable Long configId) {
+        return flagService.kill(orgId, CurrentUser.id(jwt), flagId, configId);
+    }
+
     /** Accepts 3 or "3" (the quoted form is what the HTTP standard uses for ETags). */
     private static long parseVersion(String ifMatch) {
         try {

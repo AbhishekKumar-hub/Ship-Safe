@@ -20,6 +20,8 @@ public class Environment extends TenantEntity {
 
     private String name;
 
+    private long configVersion;
+
     private Instant createdAt;
 
     protected Environment() {

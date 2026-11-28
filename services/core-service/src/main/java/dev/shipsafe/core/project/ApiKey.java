@@ -45,6 +45,10 @@ public class ApiKey extends TenantEntity {
         return id;
     }
 
+    public Long getEnvironmentId() {
+        return environmentId;
+    }
+
     public String getName() {
         return name;
     }

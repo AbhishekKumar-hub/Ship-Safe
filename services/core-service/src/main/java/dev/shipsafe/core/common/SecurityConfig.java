@@ -17,7 +17,10 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-/** Stateless JWT security. Login, health and Swagger are open; everything else needs a valid access token. */
+/**
+ * Stateless JWT security. Login, health and Swagger are open; everything else needs a valid access token.
+ * /v1/sdk/** is open here because SDKs send an API key (X-API-Key), which SdkConfigService checks itself.
+ */
 @Configuration
 public class SecurityConfig {
 
@@ -33,7 +36,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/v1/auth/**", "/actuator/health/**", "/actuator/prometheus",
+                        .requestMatchers("/v1/auth/**", "/v1/sdk/**", "/actuator/health/**", "/actuator/prometheus",
                                 "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults()));

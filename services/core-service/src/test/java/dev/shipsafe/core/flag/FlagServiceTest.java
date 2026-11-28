@@ -3,6 +3,7 @@ package dev.shipsafe.core.flag;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -22,6 +23,7 @@ import dev.shipsafe.core.project.Environment;
 import dev.shipsafe.core.project.EnvironmentRepository;
 import dev.shipsafe.core.project.Project;
 import dev.shipsafe.core.project.ProjectRepository;
+import dev.shipsafe.core.sdk.ConfigChangeNotifier;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,8 +38,9 @@ class FlagServiceTest {
     FlagConfigRepository configs = mock(FlagConfigRepository.class);
     ProjectRepository projects = mock(ProjectRepository.class);
     EnvironmentRepository environments = mock(EnvironmentRepository.class);
+    ConfigChangeNotifier notifier = mock(ConfigChangeNotifier.class);
     FlagService service = new FlagService(new OrgAccess(memberships, mock(TenantFilter.class)), flags, configs, projects, environments,
-            JsonMapper.builder().build());
+            JsonMapper.builder().build(), notifier);
 
     Flag flag = new Flag(1L, 2L, "new-checkout", "New checkout", null, List.of("on", "off"));
     FlagConfig config = new FlagConfig(1L, 3L, 4L, "on", "off", "salt");
@@ -98,6 +101,36 @@ class FlagServiceTest {
 
         assertThrows(NotFoundException.class,
                 () -> service.create(1L, 7L, 2L, new CreateFlagRequest("new-checkout", "N", null, null, null)));
+    }
+
+    @Test
+    void savingAConfigRaisesTheEnvironmentVersion() {
+        callerHasRole(Role.DEVELOPER);
+        flagAndConfigExist();
+
+        service.updateConfig(1L, 7L, 3L, 5L, 0, update("on"));
+
+        verify(notifier).environmentsChanged(List.of(4L));
+    }
+
+    @Test
+    void killSwitchTurnsOffWithoutAVersionAndNotifiesTheEnvironment() {
+        callerHasRole(Role.DEVELOPER);
+        when(flags.findByIdAndOrgId(3L, 1L)).thenReturn(Optional.of(flag));
+        when(configs.findByIdAndFlagIdAndOrgId(5L, 3L, 1L)).thenReturn(Optional.of(config));
+
+        service.kill(1L, 7L, 3L, 5L);
+
+        verify(configs).kill(eq(5L), eq(1L), any());
+        verify(notifier).environmentsChanged(List.of(4L));
+    }
+
+    @Test
+    void viewerCannotUseTheKillSwitch() {
+        callerHasRole(Role.VIEWER);
+
+        assertThrows(ForbiddenException.class, () -> service.kill(1L, 7L, 3L, 5L));
+        verify(configs, never()).kill(any(), any(), any());
     }
 
     @Test
