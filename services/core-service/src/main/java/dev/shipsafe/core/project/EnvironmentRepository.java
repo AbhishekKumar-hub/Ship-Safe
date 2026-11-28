@@ -8,5 +8,7 @@ public interface EnvironmentRepository extends JpaRepository<Environment, Long> 
 
     List<Environment> findByOrgId(Long orgId);
 
+    List<Environment> findByProjectIdAndOrgId(Long projectId, Long orgId);
+
     Optional<Environment> findByIdAndOrgId(Long id, Long orgId);
 }
