@@ -9,3 +9,18 @@ pricing-v2,x9,customer-9999,9734
 search-ranking,k3,u,3106
 search-ranking,k3,user-ñ-unicode,9738
 a,b,c,8997
+new-checkout,a91f,,1097
+new-checkout,a91f,a,4294
+new-checkout,a91f,ab,2579
+new-checkout,a91f,abc,4435
+new-checkout,a91f,abcd,9831
+new-checkout,a91f,abcde,9167
+new-checkout,a91f,é,3844
+new-checkout,a91f,日本語,3557
+new-checkout,a91f,👍,5020
+new-checkout,a91f,user-👍-emoji,3556
+new-checkout,a91f,aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,3896
+new-checkout,a91f,UPPER-and-lower,8630
+new-checkout,a91f,with space,6240
+new-checkout,a91f,x:y:z,6343
+flag-with-longer-key-name,0123456789abcdef,user-1,9315
