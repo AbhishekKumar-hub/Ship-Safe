@@ -61,14 +61,25 @@ public class SdkConfigService {
         this.cacheEnabled = cacheEnabled;
     }
 
+    /** Checks the key and returns it. Revoked or unknown keys are rejected with 401. */
+    @Transactional(readOnly = true)
+    public ApiKey authenticate(String apiKey) {
+        return apiKeys.findByKeyHashAndRevokedFalse(Hashing.sha256(apiKey))
+                .orElseThrow(() -> new UnauthorizedException("Invalid API key"));
+    }
+
     /** ifNoneMatch is the ETag the SDK got last time (or null on its first call). */
     @Transactional(readOnly = true)
     public Result get(String apiKey, String ifNoneMatch) {
-        ApiKey key = apiKeys.findByKeyHashAndRevokedFalse(Hashing.sha256(apiKey))
-                .orElseThrow(() -> new UnauthorizedException("Invalid API key"));
-        tenantFilter.enable(key.getOrgId());
-        Long environmentId = key.getEnvironmentId();
-        Long seen = parseEtag(ifNoneMatch);
+        ApiKey key = authenticate(apiKey);
+        return forEnvironment(key.getOrgId(), key.getEnvironmentId(), parseEtag(ifNoneMatch));
+    }
+
+    /** seenVersion is the version the caller already has (null = nothing). Used by the REST call and by the SSE stream. */
+    @Transactional(readOnly = true)
+    public Result forEnvironment(Long orgId, Long environmentId, Long seenVersion) {
+        tenantFilter.enable(orgId);
+        Long seen = seenVersion;
 
         if (cacheEnabled) {
             var hit = cache.get(environmentId);
@@ -83,7 +94,7 @@ public class SdkConfigService {
         if (seen != null && seen == version) {
             return new Result(true, version, null);
         }
-        String body = build(key.getOrgId(), environmentId, version);
+        String body = build(orgId, environmentId, version);
         if (cacheEnabled && environments.currentConfigVersion(environmentId) == version) {
             cache.put(environmentId, version, body);
         }
@@ -113,7 +124,7 @@ public class SdkConfigService {
     }
 
     /** Accepts "7", "\"7\"" and W/"7". Anything else counts as "no ETag". */
-    private static Long parseEtag(String ifNoneMatch) {
+    static Long parseEtag(String ifNoneMatch) {
         if (ifNoneMatch == null) {
             return null;
         }

@@ -38,6 +38,8 @@ shipsafe:
     secret: ${JWT_SECRET}
     access-ttl: 15m
     refresh-ttl: 7d
+  sse:
+    heartbeat-ms: 15000
   perf:
     # switches for before/after measurements (Day 5). Turn off to see the cost without the optimization.
     config-cache-enabled: true

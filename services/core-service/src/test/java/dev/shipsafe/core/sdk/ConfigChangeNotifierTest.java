@@ -9,6 +9,7 @@ import dev.shipsafe.core.project.EnvironmentRepository;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
@@ -16,7 +17,8 @@ class ConfigChangeNotifierTest {
 
     EnvironmentRepository environments = mock(EnvironmentRepository.class);
     SdkConfigCache cache = mock(SdkConfigCache.class);
-    ConfigChangeNotifier notifier = new ConfigChangeNotifier(environments, cache);
+    StringRedisTemplate redis = mock(StringRedisTemplate.class);
+    ConfigChangeNotifier notifier = new ConfigChangeNotifier(environments, cache, redis);
 
     @AfterEach
     void cleanUp() {
@@ -34,9 +36,23 @@ class ConfigChangeNotifierTest {
 
         TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit);
 
-        var order = inOrder(cache);
+        var order = inOrder(cache, redis);
         order.verify(cache).evict(4L);
+        order.verify(redis).convertAndSend("sdk:config-changed", "4");
         order.verify(cache).evict(5L);
+        order.verify(redis).convertAndSend("sdk:config-changed", "5");
+    }
+
+    @Test
+    void redisDownOnPublishDoesNotBreakTheCommit() {
+        TransactionSynchronizationManager.initSynchronization();
+        org.mockito.Mockito.doThrow(new org.springframework.data.redis.RedisConnectionFailureException("down"))
+                .when(redis).convertAndSend(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyString());
+
+        notifier.environmentsChanged(List.of(4L));
+
+        org.junit.jupiter.api.Assertions.assertDoesNotThrow(() ->
+                TransactionSynchronizationManager.getSynchronizations().forEach(TransactionSynchronization::afterCommit));
     }
 
     @Test
