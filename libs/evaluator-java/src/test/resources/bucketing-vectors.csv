@@ -1,0 +1,11 @@
+flagKey,salt,userId,bucket
+new-checkout,a91f,user-42,8069
+new-checkout,a91f,user-1,6237
+new-checkout,a91f,abhishek@example.com,8478
+dark-mode,s1,user-42,8613
+dark-mode,s1,42,7905
+pricing-v2,x9,customer-0001,2219
+pricing-v2,x9,customer-9999,9734
+search-ranking,k3,u,3106
+search-ranking,k3,user-ñ-unicode,9738
+a,b,c,8997
