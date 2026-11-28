@@ -13,7 +13,7 @@
 
     <modules>
         <module>libs/evaluator-java</module>
-        <!-- services are added here as they are created -->
+        <module>services/core-service</module>
     </modules>
 
     <properties>
