@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -23,6 +24,27 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(TooManyRequestsException.class)
     ResponseEntity<ApiError> tooManyRequests(TooManyRequestsException e, HttpServletRequest request) {
         return error(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_REQUESTS", e.getMessage(), request);
+    }
+
+    @ExceptionHandler(ForbiddenException.class)
+    ResponseEntity<ApiError> forbidden(ForbiddenException e, HttpServletRequest request) {
+        return error(HttpStatus.FORBIDDEN, "FORBIDDEN", e.getMessage(), request);
+    }
+
+    @ExceptionHandler(NotFoundException.class)
+    ResponseEntity<ApiError> notFound(NotFoundException e, HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "NOT_FOUND", e.getMessage(), request);
+    }
+
+    @ExceptionHandler(ConflictException.class)
+    ResponseEntity<ApiError> conflict(ConflictException e, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "CONFLICT", e.getMessage(), request);
+    }
+
+    /** Two requests created the same unique row at the same time: the database stopped the second one. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ResponseEntity<ApiError> duplicate(DataIntegrityViolationException e, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "CONFLICT", "This already exists", request);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

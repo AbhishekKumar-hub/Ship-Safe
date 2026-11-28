@@ -1,6 +1,7 @@
 package dev.shipsafe.core.auth;
 
 import dev.shipsafe.core.auth.dto.TokenResponse;
+import dev.shipsafe.core.common.Hashing;
 import dev.shipsafe.core.common.UnauthorizedException;
 import java.security.SecureRandom;
 import java.time.Duration;
@@ -45,7 +46,7 @@ public class AuthService {
     /** Each refresh token works once. Using it gives a new pair (rotation). */
     @Transactional
     public TokenResponse refresh(String refreshToken) {
-        RefreshToken stored = refreshTokens.findByTokenHash(OtpService.hash(refreshToken))
+        RefreshToken stored = refreshTokens.findByTokenHash(Hashing.sha256(refreshToken))
                 .filter(RefreshToken::isUsable)
                 .orElseThrow(() -> new UnauthorizedException("Invalid refresh token"));
         stored.revoke();
@@ -58,7 +59,7 @@ public class AuthService {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);
         String refreshToken = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        refreshTokens.save(new RefreshToken(user.getId(), OtpService.hash(refreshToken), Instant.now().plus(refreshTtl)));
+        refreshTokens.save(new RefreshToken(user.getId(), Hashing.sha256(refreshToken), Instant.now().plus(refreshTtl)));
         return new TokenResponse(tokenService.createAccessToken(user), refreshToken, tokenService.accessTtlSeconds());
     }
 

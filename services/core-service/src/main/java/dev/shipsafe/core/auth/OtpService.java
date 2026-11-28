@@ -1,13 +1,12 @@
 package dev.shipsafe.core.auth;
 
+import dev.shipsafe.core.common.Hashing;
 import dev.shipsafe.core.common.TooManyRequestsException;
 import dev.shipsafe.core.common.UnauthorizedException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.time.Duration;
-import java.util.HexFormat;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -50,7 +49,7 @@ public class OtpService {
         }
 
         String code = String.format("%06d", random.nextInt(1_000_000));
-        redis.opsForValue().set("otp:code:" + email, hash(code), CODE_TTL);
+        redis.opsForValue().set("otp:code:" + email, Hashing.sha256(code), CODE_TTL);
         redis.delete("otp:tries:" + email);
 
         SimpleMailMessage mail = new SimpleMailMessage();
@@ -73,19 +72,10 @@ public class OtpService {
 
         String stored = redis.opsForValue().get("otp:code:" + email);
         boolean matches = stored != null
-                && MessageDigest.isEqual(stored.getBytes(StandardCharsets.UTF_8), hash(code).getBytes(StandardCharsets.UTF_8));
+                && MessageDigest.isEqual(stored.getBytes(StandardCharsets.UTF_8), Hashing.sha256(code).getBytes(StandardCharsets.UTF_8));
         if (!matches) {
             throw new UnauthorizedException("Invalid or expired code");
         }
         redis.delete(List.of("otp:code:" + email, triesKey));
-    }
-
-    static String hash(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

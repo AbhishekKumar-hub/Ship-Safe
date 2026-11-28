@@ -10,6 +10,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import dev.shipsafe.core.common.Hashing;
 import dev.shipsafe.core.common.TooManyRequestsException;
 import dev.shipsafe.core.common.UnauthorizedException;
 import java.time.Duration;
@@ -51,7 +52,7 @@ class OtpServiceTest {
         ArgumentCaptor<String> stored = ArgumentCaptor.forClass(String.class);
         verify(ops).set(eq("otp:code:a@x.com"), stored.capture(), eq(Duration.ofMinutes(5)));
         assertNotEquals(code, stored.getValue());
-        assertEquals(OtpService.hash(code), stored.getValue());
+        assertEquals(Hashing.sha256(code), stored.getValue());
     }
 
     @Test
@@ -65,7 +66,7 @@ class OtpServiceTest {
     @Test
     void acceptsCorrectCodeAndDeletesIt() {
         when(ops.increment("otp:tries:a@x.com")).thenReturn(1L);
-        when(ops.get("otp:code:a@x.com")).thenReturn(OtpService.hash("123456"));
+        when(ops.get("otp:code:a@x.com")).thenReturn(Hashing.sha256("123456"));
 
         assertDoesNotThrow(() -> service.verifyCode("a@x.com", "123456"));
         verify(redis).delete(java.util.List.of("otp:code:a@x.com", "otp:tries:a@x.com"));
@@ -74,7 +75,7 @@ class OtpServiceTest {
     @Test
     void rejectsWrongCode() {
         when(ops.increment("otp:tries:a@x.com")).thenReturn(1L);
-        when(ops.get("otp:code:a@x.com")).thenReturn(OtpService.hash("123456"));
+        when(ops.get("otp:code:a@x.com")).thenReturn(Hashing.sha256("123456"));
 
         assertThrows(UnauthorizedException.class, () -> service.verifyCode("a@x.com", "000000"));
     }
@@ -90,7 +91,7 @@ class OtpServiceTest {
     @Test
     void blocksAfterFiveWrongGuessesEvenIfCodeIsRight() {
         when(ops.increment("otp:tries:a@x.com")).thenReturn(6L);
-        when(ops.get("otp:code:a@x.com")).thenReturn(OtpService.hash("123456"));
+        when(ops.get("otp:code:a@x.com")).thenReturn(Hashing.sha256("123456"));
 
         assertThrows(TooManyRequestsException.class, () -> service.verifyCode("a@x.com", "123456"));
     }
