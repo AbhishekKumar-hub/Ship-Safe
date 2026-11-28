@@ -10,10 +10,10 @@ Each day = one 3-hour Claude session. Tick tasks as they finish. If a day runs o
 
 Done in prep (Sat 28 Nov): Maven parent, `docker-compose.yml`, Prometheus + Grafana config, CI file (move `infra/github-ci.yml` to `.github/workflows/ci.yml`), `libs/evaluator-java` with 11 tests (verified with plain javac; run `mvn verify` on the Mac to confirm).
 
-- [ ] Monorepo folders, Maven parent `pom.xml`, `docker-compose.yml` (MySQL, Redis, Kafka, MongoDB, Mailpit, Prometheus, Grafana)
-- [ ] GitHub Actions: build + test on every push
-- [ ] core-service: email OTP, JWT access + refresh, roles; organizations, projects with 3 environments, invites, API keys
-- [ ] Flags + variants + configs CRUD with `@Version` + 409; tenant filter; `@Audited` audit log
+- [x] Monorepo folders, Maven parent `pom.xml`, `docker-compose.yml` (MySQL, Redis, Kafka, MongoDB, Mailpit, Prometheus, Grafana)
+- [x] GitHub Actions: build + test on every push
+- [x] core-service: email OTP, JWT access + refresh, roles; organizations, projects with 3 environments, invites, API keys
+- [x] Flags + variants + configs CRUD with `@Version` + 409; tenant filter (the `@Audited` audit log moved to Carry over)
 - [x] `libs/evaluator-java`: rule tree, operators, MurmurHash bucketer; tests for 1 million users and for raising the %
 
 Done when: in Swagger you can log in and create a flag with a rule, and tests prove bucketing is stable. **Cut first:** invites.
@@ -71,10 +71,17 @@ Done when: the demo checklist below passes on the live URL. **Cut first:** demo 
 - [ ] Grafana shows live traffic
 
 ## Carry over
-(unfinished tasks go here)
+- [ ] From Day 1: `@Audited` audit log with before/after JSON (aspect + `audit_log` table, same transaction as the config save). Do this first on Day 2; about 40 min.
+- [ ] From Day 1: check the "done when" by hand in Swagger (log in with OTP, create a flag with a rule). Tests cover it through MockMvc, but we did not click through Swagger.
+- [ ] Confirm the GitHub Actions run is green on the first push (MySQL and Redis service containers are untested on GitHub).
+- [ ] Update the Commands section in `CLAUDE.md`: core-service needs `-am` (`mvn -pl services/core-service -am verify`) and `mvn install -DskipTests` before `spring-boot:run`.
+- [ ] Point `JAVA_HOME` at a Java 21 JDK (Maven on the Mac runs Java 27; the code compiles for 21).
 
 ## Ideas (not now)
-(anything useful but out of scope goes here)
+- Change a member's role and remove a member (not in the plan; invites only add members).
+- Edit a flag's name or variants after creation.
+- Resend or replace a pending invite for the same email.
+- Rate limit on invite creation.
 
 ## Phase 2 — industry add-ons (weekends, 19 Dec – 10 Jan)
 - [ ] Sat 19 Dec: split SSE into stream-service; scaling test with 3 pods
