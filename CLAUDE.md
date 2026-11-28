@@ -77,7 +77,7 @@ entity, dto. See the spring-service-conventions skill.
 
 ## Ports
 gateway 8080 · core-service 8081 · events-service 8083 · dashboard 5173 · demo-store 5174 ·
-MySQL 3306 · MongoDB 27017 · Redis 6379 · Kafka 9092 · Prometheus 9090 · Grafana 3000 ·
+MySQL 3306 · MongoDB 27017 · Redis 6380 (container 6379) · Kafka 9092 · Prometheus 9090 · Grafana 3001 ·
 Mailpit 8025 · Ollama 11434
 
 ## Commands (fill in as modules appear)

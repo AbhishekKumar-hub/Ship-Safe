@@ -27,7 +27,8 @@ services:
 
   redis:
     image: redis:7.4-alpine
-    ports: ["6379:6379"]
+    # 6380 on the Mac so it does not clash with a local Redis on 6379
+    ports: ["6380:6379"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -65,9 +66,9 @@ services:
     extra_hosts: ["host.docker.internal:host-gateway"]
 
   grafana:
-    # http://localhost:3000  (admin / admin on first login)
+    # http://localhost:3001  (admin / admin on first login). 3001 because 3000 is often taken.
     image: grafana/grafana-oss:latest
-    ports: ["3000:3000"]
+    ports: ["3001:3000"]
     volumes:
       - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
