@@ -19,13 +19,15 @@ Done in prep (Sat 28 Nov): Maven parent, `docker-compose.yml`, Prometheus + Graf
 Done when: in Swagger you can log in and create a flag with a rule, and tests prove bucketing is stable. **Cut first:** invites.
 
 ### Day 2, Sat 28 Nov: delivery + SDK + gateway + dashboard v1
-- [ ] SDK config API: Redis cache (switchable) + ETag / 304; kill switch
-- [ ] SSE in core-service + Redis pub/sub + version catch-up + heartbeat
-- [ ] TS SDK: `init`, `isOn`, `getVariant`, `useFlag`, `track`; offline fallback; reconnect with backoff; polling mode and batch-size setting for comparisons
-- [ ] Gateway: routes, JWT check, Redis rate limiter, trace ID
-- [ ] Dashboard v1: login, flags list (debounced search, lazy routes), flag detail (rules editor, rollout slider, environment tabs, kill switch)
+- [x] SDK config API: Redis cache (switchable) + ETag / 304; kill switch
+- [x] SSE in core-service + Redis pub/sub + version catch-up + heartbeat
+- [x] TS SDK: `init`, `isOn`, `getVariant`, `useFlag`, `track`; offline fallback; reconnect with backoff; polling mode and batch-size setting for comparisons
+- [x] Gateway: routes, JWT check, Redis rate limiter, trace ID
+- [x] Dashboard v1: login, flags list (debounced search, lazy routes), flag detail (rules editor, rollout slider, environment tabs, kill switch)
 
 Done when: flipping a flag in the dashboard changes a test page live, through the gateway. **Cut first:** environment tabs polish.
+
+Day 2 notes: the dashboard keeps the refresh token in an httpOnly cookie (`Path=/v1/auth/refresh`); logout is `DELETE /v1/auth/refresh`. The test page is `apps/demo-store` (a first version; Day 3 grows it into the shop). The live flip was checked piece by piece (API, SSE, SDK tests), not yet in a browser.
 
 ### Day 3, Sun 29 Nov: events + experiments + guardrail + demo store
 - [ ] (moved from Day 1) `@Audited` audit log with before/after JSON: aspect + `audit_log` table, same transaction as the config save; about 40 min
@@ -73,11 +75,18 @@ Done when: the demo checklist below passes on the live URL. **Cut first:** demo 
 - [ ] Grafana shows live traffic
 
 ## Carry over
+- [ ] From Day 2: click through the live flip in a browser (dashboard Save, then `apps/demo-store` changes without reload). Needs an API key from Swagger (no keys page until Day 4).
+- [ ] From Day 2: GitHub Actions has a new `dashboard` job; confirm it is green on the first push.
+- [ ] From Day 2: Redis-down behaviour of the gateway rate limiter is untested. Decide fail-open or fail-closed.
+- [ ] From Day 2: the flags list is not virtualized (the API has no paging; fine until a project has hundreds of flags). Sidebar waits for the second page.
+- [ ] From Day 2: an SDK key lookup still hits MySQL on every call, and a revoked key does not close an open stream.
 - [ ] From Day 1: check the "done when" by hand in Swagger (log in with OTP, create a flag with a rule). Tests cover it through MockMvc, but we did not click through Swagger.
 - [ ] Confirm the GitHub Actions run is green on the first push (MySQL and Redis service containers are untested on GitHub).
 - [ ] Point `JAVA_HOME` at a Java 21 JDK (Maven on the Mac runs Java 27; the code compiles for 21).
 
 ## Ideas (not now)
+- Create a second project, and an on/off status per environment in the flags list (needs the list API to return it).
+- A Redis test with Testcontainers for the SDK cache and SSE after-commit paths (rolled-back test transactions never run them).
 - Change a member's role and remove a member (not in the plan; invites only add members).
 - Edit a flag's name or variants after creation.
 - Resend or replace a pending invite for the same email.
