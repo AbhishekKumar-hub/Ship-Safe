@@ -38,6 +38,7 @@ shipsafe:
     secret: ${JWT_SECRET}
     access-ttl: 15m
     refresh-ttl: 7d
+    cookie-secure: false   # true in prod (HTTPS)
   sse:
     heartbeat-ms: 15000
   perf:

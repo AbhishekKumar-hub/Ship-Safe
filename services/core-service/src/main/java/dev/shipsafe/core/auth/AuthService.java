@@ -55,6 +55,12 @@ public class AuthService {
         return issueTokens(user);
     }
 
+    /** Sign out: the refresh token stops working. An unknown token is ignored. */
+    @Transactional
+    public void logout(String refreshToken) {
+        refreshTokens.findByTokenHash(Hashing.sha256(refreshToken)).ifPresent(RefreshToken::revoke);
+    }
+
     private TokenResponse issueTokens(User user) {
         byte[] bytes = new byte[32];
         random.nextBytes(bytes);

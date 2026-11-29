@@ -56,6 +56,7 @@ Done when: the demo includes AI rule writing and an AI incident report. **Cut fi
   4. Flag check: remote API call vs in-memory SDK
 - [ ] Lighthouse score; AI eval accuracy recorded
 - [ ] Deploy: Oracle Always Free VM (Docker Compose + Nginx + Let's Encrypt on DuckDNS); Vercel Hobby for both React apps
+- [ ] Deploy detail: the dashboard is on Vercel and the API is on another domain. Add a Vercel rewrite (`/api/*` to the backend) so the refresh cookie stays first-party. Then set `shipsafe.jwt.cookie-secure=true`, and move the gateway CORS and cookie path to match the `/api` prefix. Not built yet.
 - [ ] README: pitch, architecture, numbers, setup; record the demo video
 - [ ] Resume bullets from real numbers only
 

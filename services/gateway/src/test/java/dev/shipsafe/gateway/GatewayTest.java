@@ -122,7 +122,8 @@ class GatewayTest {
                 .header("Access-Control-Request-Method", "POST")
                 .header("Access-Control-Request-Headers", "authorization,content-type")
                 .exchange().expectStatus().isOk()
-                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:5173");
+                .expectHeader().valueEquals("Access-Control-Allow-Origin", "http://localhost:5173")
+                .expectHeader().valueEquals("Access-Control-Allow-Credentials", "true");
 
         client.options().uri("/v1/orgs")
                 .header("Origin", "http://evil.example")

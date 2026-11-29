@@ -56,6 +56,7 @@ public class SecurityConfig {
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type", "If-Match", "If-None-Match", "X-API-Key", "X-Trace-Id"));
         cors.setExposedHeaders(List.of("ETag", "X-Trace-Id")); // without this the browser hides ETag from the SDK
+        cors.setAllowCredentials(true); // the dashboard sends the refresh cookie (never a wildcard origin with this)
         cors.setMaxAge(3600L);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cors);
