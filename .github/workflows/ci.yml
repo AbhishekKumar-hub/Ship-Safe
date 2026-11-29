@@ -49,3 +49,28 @@ jobs:
           npm ci
           npm run typecheck
           npm test
+
+  dashboard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            apps/dashboard/package-lock.json
+            apps/demo-store/package-lock.json
+            sdks/js/package-lock.json
+      - name: Test and build the dashboard
+        working-directory: apps/dashboard
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+      - name: Build the demo store (it compiles the SDK from source, so the SDK needs its packages)
+        run: |
+          npm ci --prefix sdks/js
+          npm ci --prefix apps/demo-store
+          npm run build --prefix apps/demo-store
