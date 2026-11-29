@@ -7,6 +7,7 @@ import type { RootState } from "./store";
 
 const LoginPage = lazy(() => import("@/features/auth/LoginPage"));
 const FlagsPage = lazy(() => import("@/features/flags/FlagsPage"));
+const HomeRedirect = lazy(() => import("@/features/flags/HomeRedirect"));
 
 function LoginRoute() {
   const status = useSelector((s: RootState) => s.auth.status);
@@ -21,6 +22,10 @@ export const router = createBrowserRouter([
   { path: "/login", element: <Suspense fallback={loading}><LoginRoute /></Suspense> },
   {
     element: <AppLayout />,
-    children: [{ path: "/", element: <Suspense fallback={loading}><FlagsPage /></Suspense> }],
+    children: [
+      { path: "/", element: <Suspense fallback={loading}><HomeRedirect /></Suspense> },
+      { path: "/orgs/:orgId", element: <Suspense fallback={loading}><HomeRedirect /></Suspense> },
+      { path: "/orgs/:orgId/projects/:projectId/flags", element: <Suspense fallback={loading}><FlagsPage /></Suspense> },
+    ],
   },
 ]);
