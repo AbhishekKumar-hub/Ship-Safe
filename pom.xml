@@ -14,6 +14,7 @@
     <modules>
         <module>libs/evaluator-java</module>
         <module>services/core-service</module>
+        <module>services/gateway</module>
     </modules>
 
     <properties>

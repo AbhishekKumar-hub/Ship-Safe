@@ -1,0 +1,74 @@
+spring:
+  application:
+    name: gateway
+  profiles:
+    default: local
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6380}
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Login and OTP: strict limit per client address
+            - id: auth
+              uri: ${shipsafe.core-url}
+              predicates:
+                - Path=/v1/auth/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@ipKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${shipsafe.rate-limit.auth.replenish-rate}
+                    redis-rate-limiter.burstCapacity: ${shipsafe.rate-limit.auth.burst}
+            # SDK config and live stream: limit per API key and client address
+            - id: sdk
+              uri: ${shipsafe.core-url}
+              predicates:
+                - Path=/v1/sdk/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@sdkKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${shipsafe.rate-limit.sdk.replenish-rate}
+                    redis-rate-limiter.burstCapacity: ${shipsafe.rate-limit.sdk.burst}
+            # Everything else in the API: needs a JWT, limit per user
+            - id: api
+              uri: ${shipsafe.core-url}
+              predicates:
+                - Path=/v1/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@userKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${shipsafe.rate-limit.api.replenish-rate}
+                    redis-rate-limiter.burstCapacity: ${shipsafe.rate-limit.api.burst}
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
+shipsafe:
+  core-url: http://localhost:8081
+  jwt:
+    secret: ${JWT_SECRET}
+  cors:
+    allowed-origins: http://localhost:5173,http://localhost:5174
+  # tokens added per second, and the most a client can use at once
+  rate-limit:
+    auth:
+      replenish-rate: 5
+      burst: 10
+    sdk:
+      replenish-rate: 50
+      burst: 100
+    api:
+      replenish-rate: 20
+      burst: 40

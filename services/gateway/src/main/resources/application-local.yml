@@ -1,0 +1,4 @@
+# Local-only default so the gateway starts on a dev Mac. Must match core-service. Prod sets a real JWT_SECRET.
+shipsafe:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-only-secret-at-least-32-bytes-long}
