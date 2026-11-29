@@ -42,6 +42,16 @@ Open http://localhost:5173 and sign in with any email. The one-time code arrives
 The `local` profile has a throwaway JWT secret. Never use it outside your machine.
 Redis is on port 6380 on the host. Swagger is at http://localhost:8081/swagger-ui.html.
 
+### Try the live page (demo store)
+The demo store in `apps/demo-store` shows a flag changing live when you flip it in the dashboard.
+1. In the dashboard, create a flag with the key `new-checkout`.
+2. Create an API key for an environment. There is no page for this yet, so use Swagger (http://localhost:8081/swagger-ui.html):
+   `POST /v1/auth/otp/verify` gives an access token. Press Authorize and paste it. Then call
+   `GET /v1/orgs/{orgId}/projects` for the environment ids, and `POST /v1/orgs/{orgId}/environments/{envId}/api-keys`.
+   Copy the `key` (it is shown once).
+3. `cd apps/demo-store && cp .env.example .env.local`, paste the key, then `npm install && npm run dev`.
+4. Open http://localhost:5174 next to the dashboard. Use the same environment tab, switch **Enabled** on and press Save.
+
 ## Performance
 Real before / after numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
