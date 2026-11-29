@@ -14,11 +14,33 @@
 See [docs/HLD.md](docs/HLD.md).
 
 ## Tech
-Java 21 · Spring Boot 3 · Spring Cloud Gateway · Spring AI · Kafka · Redis · MySQL · MongoDB ·
+Java 21 · Spring Boot 4 · Spring Cloud Gateway · Spring AI · Kafka · Redis · MySQL · MongoDB ·
 React · Redux Toolkit · Tailwind · TypeScript SDK · Docker · Prometheus · Grafana · k6 · GitHub Actions
 
-## Run locally
-Coming soon (one command: `docker compose up`).
+## How to run locally
+You need Docker, Java 21, Maven and Node 20.
+
+```bash
+# 1. Databases, Redis, Kafka, Mailpit, Prometheus, Grafana
+docker compose up -d
+
+# 2. Build and install the Java modules once
+mvn -q install -DskipTests
+
+# 3. Backend: two terminals
+mvn -pl services/core-service spring-boot:run -Dspring-boot.run.profiles=local   # port 8081
+mvn -pl services/gateway spring-boot:run -Dspring-boot.run.profiles=local        # port 8080
+
+# 4. Dashboard (port 5173)
+cd apps/dashboard
+nvm use 20
+npm install
+npm run dev
+```
+
+Open http://localhost:5173 and sign in with any email. The one-time code arrives in Mailpit at http://localhost:8025.
+The `local` profile has a throwaway JWT secret. Never use it outside your machine.
+Redis is on port 6380 on the host. Swagger is at http://localhost:8081/swagger-ui.html.
 
 ## Performance
 Real before / after numbers: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
